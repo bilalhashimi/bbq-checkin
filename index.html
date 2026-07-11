@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <style>
+    :root {
+      --pine: #0e3b2e;        /* deep pine ink */
+      --pine-soft: #1c5a47;
+      --paper: #f4efe4;       /* warm ivory */
+      --card: #fffdf7;
+      --brass: #a8823c;       /* brass accent */
+      --line: #ddd4bf;
+      --ink: #1d241f;
+      --muted: #6b6f66;
+      --amber-bg: #fdf3e3;
+      --amber: #8a5a13;
+      --good: #17714f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+      line-height: 1.45;
+    }
+
+    .wrap { width: 100%; max-width: 440px; }
+
+    /* ---------- brand header ---------- */
+    .brand { text-align: center; padding: 18px 8px 22px; }
+    .brand .rule {
+      width: 54px; height: 2px; background: var(--brass);
+      margin: 0 auto 14px; border-radius: 2px;
+    }
+    .brand h1 {
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 27px; font-weight: 600; color: var(--pine);
+      letter-spacing: 0.2px;
+    }
+    .brand .kicker {
+      margin-top: 6px; font-size: 12px; font-weight: 600;
+      letter-spacing: 2.4px; text-transform: uppercase; color: var(--brass);
+    }
+
+    /* ---------- screens ---------- */
+    .screen { display: none; animation: rise .28s ease both; }
+    .screen.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen { animation: none; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 28px rgba(30, 42, 34, 0.08);
+    }
+
+    .card h2 {
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 21px; font-weight: 600; color: var(--pine); margin-bottom: 6px;
+    }
+    .card p.sub { color: var(--muted); font-size: 15px; margin-bottom: 18px; }
+
+    input[type="text"] {
+      width: 100%; height: 58px;
+      font-size: 18px;
+      padding: 0 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--pine-soft); }
+    input.shake { animation: shake .3s; border-color: #b3261e; }
+    @keyframes shake {
+      25% { transform: translateX(-5px); } 50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); } 100% { transform: none; }
+    }
+
+    .btn {
+      width: 100%; height: 58px;
+      border: none; border-radius: 14px;
+      font-size: 17px; font-weight: 650;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .06s ease, opacity .15s ease;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(.985); }
+    .btn:disabled { opacity: .55; }
+    .btn.primary { background: var(--pine); color: #fdfbf4; margin-top: 14px; }
+    .btn.ghost {
+      background: transparent; color: var(--pine);
+      border: 1.5px solid var(--line); margin-top: 10px;
+    }
+    .btn:focus-visible, input:focus-visible, .step button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+    .linkback {
+      display: block; text-align: center; margin-top: 16px;
+      color: var(--muted); font-size: 14px; text-decoration: underline;
+      background: none; border: none; cursor: pointer; width: 100%;
+      font-family: inherit;
+    }
+
+    /* ---------- suggestions ---------- */
+    .suggestions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .suggestions .btn.option {
+      background: #fff; border: 1.5px solid var(--line); color: var(--ink);
+      justify-content: space-between; padding: 0 18px; margin: 0;
+    }
+    .suggestions .btn.option span.arrow { color: var(--brass); font-weight: 700; }
+
+    /* ---------- family size stepper ---------- */
+    .step {
+      display: flex; align-items: center; justify-content: center;
+      gap: 18px; margin: 14px 0 6px;
+    }
+    .step button {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 1.5px solid var(--line); background: #fff;
+      font-size: 30px; font-weight: 600; color: var(--pine);
+      cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .06s ease, opacity .15s ease;
+    }
+    .step button:active { transform: scale(.94); }
+    .step button:disabled { opacity: .35; }
+    .step .num {
+      min-width: 86px; text-align: center;
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: 46px; font-weight: 600; color: var(--pine);
+    }
+    .step-label { text-align: center; color: var(--muted); font-size: 14px; }
+    .total-line {
+      text-align: center; margin-top: 14px; padding: 12px;
+      background: #f2ede0; border-radius: 12px;
+      font-size: 16px; color: var(--pine);
+    }
+    .total-line b { font-size: 20px; }
+
+    /* ---------- signature ---------- */
+    .sig-frame {
+      position: relative;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    #pad { display: block; width: 100%; height: 220px; touch-action: none; -webkit-user-select: none; user-select: none; }
+    .sig-hint {
+      position: absolute; left: 0; right: 0; bottom: 34px;
+      text-align: center; color: #b9b2a0; font-size: 15px;
+      pointer-events: none; transition: opacity .2s;
+      font-family: "Iowan Old Style", Palatino, Georgia, serif; font-style: italic;
+    }
+    .sig-baseline {
+      position: absolute; left: 24px; right: 24px; bottom: 30px;
+      border-bottom: 1.5px dashed var(--line); pointer-events: none;
+    }
+    .sig-x {
+      position: absolute; left: 24px; bottom: 36px; color: var(--brass);
+      font-size: 15px; pointer-events: none;
+      font-family: Georgia, serif;
+    }
+    .sig-tools { display: flex; justify-content: flex-end; margin-top: 8px; }
+    .sig-tools button {
+      background: none; border: none; color: var(--muted);
+      font-size: 14px; text-decoration: underline; cursor: pointer; padding: 6px;
+      font-family: inherit;
+    }
+    .who {
+      background: #f2ede0; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 16px;
+      font-size: 15px; color: var(--pine);
+    }
+    .who b { font-size: 17px; }
+    .who .fam { margin-top: 4px; font-size: 14px; color: var(--muted); }
+
+    /* ---------- status / receipt screens ---------- */
+    .status-card { text-align: center; padding: 34px 22px; }
+    .status-icon {
+      width: 74px; height: 74px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px; font-size: 32px;
+    }
+    .status-icon.help  { background: var(--amber-bg); }
+    .status-card h2 { margin-bottom: 8px; }
+    .status-card p { color: var(--muted); font-size: 15.5px; }
+    .status-card p b { color: var(--ink); }
+
+    .desk-note {
+      margin-top: 16px; background: var(--amber-bg);
+      border: 1px solid #f0dcb6; border-radius: 12px;
+      padding: 14px; color: var(--amber); font-size: 15px; font-weight: 600;
+    }
+
+    /* success check animation */
+    .check-svg { width: 84px; height: 84px; margin: 0 auto 14px; display: block; }
+    .check-svg circle {
+      fill: none; stroke: var(--good); stroke-width: 3;
+      stroke-dasharray: 260; stroke-dashoffset: 260;
+      animation: draw .6s ease forwards;
+    }
+    .check-svg path {
+      fill: none; stroke: var(--good); stroke-width: 5;
+      stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 60; stroke-dashoffset: 60;
+      animation: draw .4s ease .45s forwards;
+    }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .check-svg circle, .check-svg path { animation: none; stroke-dashoffset: 0; }
+    }
+    .done-time { margin-top: 6px; font-size: 14px; color: var(--muted); }
+
+    /* receipt block — what the guest shows at the desk */
+    .receipt {
+      margin: 18px auto 4px; max-width: 320px;
+      border: 1.5px dashed var(--brass); border-radius: 14px;
+      padding: 16px 18px; background: #fffcf3;
+      text-align: center;
+    }
+    .receipt .r-fam { font-size: 16px; color: var(--ink); }
+    .receipt .r-amt {
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: 40px; font-weight: 600; color: var(--pine); margin: 6px 0 8px;
+    }
+    .badge {
+      display: inline-block; padding: 7px 16px; border-radius: 999px;
+      font-size: 14px; font-weight: 700; letter-spacing: .6px;
+    }
+    .badge.paid { background: #e7f3ec; color: var(--good); }
+    .badge.due  { background: var(--amber-bg); color: var(--amber); }
+    .show-note { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+    /* ---------- overlay + toast ---------- */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(244, 239, 228, 0.82);
+      display: none; align-items: center; justify-content: center; z-index: 40;
+    }
+    .overlay.show { display: flex; }
+    .spinner {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 4px solid var(--line); border-top-color: var(--pine);
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+      background: var(--pine); color: #fdfbf4;
+      padding: 12px 18px; border-radius: 12px; font-size: 15px;
+      opacity: 0; pointer-events: none; transition: all .25s ease;
+      max-width: 90%; text-align: center; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .foot { text-align: center; margin-top: 26px; color: #a39c88; font-size: 12px; letter-spacing: .6px; }
+  </style>
+</head>
+<body>
+<script>
+// google.script.run shim over anonymous fetch — lets the exact same page
+// code run outside Apps Script hosting. credentials:'omit' keeps every
+// request anonymous, so phones with restricted Google accounts work too.
+(function () {
+  var API_URL = 'https://script.google.com/macros/s/AKfycbx7fecnHF-AyUyeLdgGsCQVkxXZ_Y0frr4DD8V_LsIdR3qHaxImzIbI015swAqtUrX9YQ/exec';
+  window.google = { script: {} };
+  function Runner() { this.ok = null; this.fail = null; }
+  Runner.prototype.withSuccessHandler = function (f) { this.ok = f; return this; };
+  Runner.prototype.withFailureHandler = function (f) { this.fail = f; return this; };
+  ['lookupName', 'submitCheckIn', 'signUp', 'getStats'].forEach(function (fn) {
+    Runner.prototype[fn] = function () {
+      var self = this;
+      fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        // text/plain avoids a CORS preflight (Apps Script cannot answer OPTIONS)
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: Array.prototype.slice.call(arguments) })
+      })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (d) { if (self.ok) self.ok(d); })
+        .catch(function (e) { if (self.fail) self.fail(e); });
+    };
+  });
+  Object.defineProperty(window.google.script, 'run', {
+    get: function () { return new Runner(); }
+  });
+})();
+</script>
+  <div class="wrap">
+
+    <div class="brand">
+      <div class="rule"></div>
+      <h1>2026 Family BBQ</h1>
+      <div class="kicker">Guest Check-In</div>
+    </div>
+
+    <!-- 1 · NAME -->
+    <section class="screen active" id="screen-name">
+      <div class="card">
+        <h2>Welcome</h2>
+        <p class="sub">Enter the full name you registered with. Not registered yet? Type your name and we'll sign you up.</p>
+        <input type="text" id="nameInput" placeholder="e.g. Ahmed Abdullahi"
+               autocomplete="name" autocapitalize="words" enterkeyhint="go">
+        <button class="btn primary" id="findBtn" onclick="findMe()">Find my name</button>
+      </div>
+    </section>
+
+    <!-- 2 · DID YOU MEAN -->
+    <section class="screen" id="screen-suggest">
+      <div class="card">
+        <h2>Did you mean…</h2>
+        <p class="sub">We found names close to what you typed. Tap yours:</p>
+        <div class="suggestions" id="suggestList"></div>
+        <button class="btn ghost" onclick="show('screen-notfound')">None of these are me</button>
+        <button class="linkback" onclick="startOver()">← Type my name again</button>
+      </div>
+    </section>
+
+    <!-- 3 · SIGN -->
+    <section class="screen" id="screen-sign">
+      <div class="card">
+        <h2>Almost there</h2>
+        <div class="who">
+          Checking in as <b id="signName"></b>
+          <div class="fam" id="signFam"></div>
+        </div>
+        <p class="sub" style="margin-bottom:8px;">Please sign below with your finger:</p>
+        <div class="sig-frame">
+          <canvas id="pad"></canvas>
+          <div class="sig-hint" id="padHint">sign here</div>
+          <div class="sig-baseline"></div>
+          <div class="sig-x">✕</div>
+        </div>
+        <div class="sig-tools">
+          <button onclick="resetPad()">Clear</button>
+        </div>
+        <button class="btn primary" id="submitBtn" onclick="submitSig()">Check me in</button>
+        <button class="linkback" onclick="startOver()">← Not you? Go back</button>
+      </div>
+    </section>
+
+    <!-- 4a · NOT FOUND → WALK-IN OFFER -->
+    <section class="screen" id="screen-notfound">
+      <div class="card status-card">
+        <div class="status-icon help">🤝</div>
+        <h2>Not on the list yet</h2>
+        <p>We couldn't find that name — but you can sign up right here.</p>
+        <button class="btn primary" onclick="goSignup()">Sign up now</button>
+        <button class="btn ghost" onclick="startOver()">Try a different name</button>
+        <div class="desk-note">Questions? The welcome desk is happy to help.</div>
+      </div>
+    </section>
+
+    <!-- 4b · WALK-IN SIGNUP -->
+    <section class="screen" id="screen-signup">
+      <div class="card">
+        <h2>Sign up</h2>
+        <p class="sub">Your full name:</p>
+        <input type="text" id="signupName" placeholder="e.g. Ahmed Abdullahi"
+               autocomplete="name" autocapitalize="words">
+        <p class="sub" style="margin:18px 0 0;">How many people in total (including you)?</p>
+        <div class="step">
+          <button id="qtyMinus" onclick="bumpQty(-1)" aria-label="fewer people">−</button>
+          <div class="num" id="qtyNum">1</div>
+          <button id="qtyPlus" onclick="bumpQty(1)" aria-label="more people">+</button>
+        </div>
+        <div class="step-label">family members</div>
+        <div class="total-line" id="totalLine"></div>
+        <button class="btn primary" onclick="signupContinue()">Continue to signature</button>
+        <button class="linkback" onclick="startOver()">← Back to start</button>
+      </div>
+    </section>
+
+    <!-- 4c · ALREADY CHECKED IN -->
+    <section class="screen" id="screen-already">
+      <div class="card status-card">
+        <div class="status-icon help">👀</div>
+        <h2>Already checked in</h2>
+        <p><b id="alreadyName"></b> was checked in <b id="alreadyTime"></b>.</p>
+        <div class="desk-note">If this wasn't you, please speak with someone at the welcome desk.</div>
+        <button class="btn ghost" onclick="startOver()">Back to start</button>
+      </div>
+    </section>
+
+    <!-- 5 · RECEIPT / DONE -->
+    <section class="screen" id="screen-done">
+      <div class="card status-card">
+        <svg class="check-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="41"></circle>
+          <path d="M32 51 L45 64 L69 38"></path>
+        </svg>
+        <h2>You're in, <span id="doneName"></span></h2>
+        <div class="receipt">
+          <div class="r-fam" id="doneFam"></div>
+          <div class="r-amt" id="doneAmt"></div>
+          <span class="badge" id="doneBadge"></span>
+        </div>
+        <p class="show-note" id="doneNote"></p>
+        <p class="done-time" id="doneTime"></p>
+        <button class="btn ghost" onclick="startOver()">Check in someone else</button>
+      </div>
+    </section>
+
+    <div class="foot">SELF CHECK-IN · POWERED BY THE GUEST LIST</div>
+  </div>
+
+  <div class="overlay" id="overlay"><div class="spinner"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var PRICE = Number('10') || 10;
+    var MAX_FAMILY = Number('30') || 30;
+
+    var canonical = null;       // pre-registered guest being checked in
+    var guestInfo = null;       // {qty, amount, paid} for pre-registered guest
+    var pendingSignup = null;   // {name, qty} for a walk-in signup
+    var typed = '';
+    var qty = 1;
+    var resetTimer = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    function show(id) {
+      var s = document.querySelectorAll('.screen');
+      for (var i = 0; i < s.length; i++) s[i].classList.remove('active');
+      $(id).classList.add('active');
+      window.scrollTo(0, 0);
+      if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+      if (id === 'screen-done') {
+        // long timeout: guests walk to the desk showing this receipt
+        resetTimer = setTimeout(startOver, 120000);
+      }
+    }
+
+    function busy(on) {
+      $('overlay').classList.toggle('show', on);
+      $('findBtn').disabled = on;
+      $('submitBtn').disabled = on;
+    }
+
+    var toastTimer = null;
+    function toast(msg) {
+      var t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+    }
+
+    function shake(el) {
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+    }
+
+    function startOver() {
+      canonical = null;
+      guestInfo = null;
+      pendingSignup = null;
+      typed = '';
+      $('nameInput').value = '';
+      show('screen-name');
+    }
+
+    function money(n) { return '$' + Number(n).toLocaleString('en-CA'); }
+
+    /* ---------- lookup ---------- */
+    function findMe() {
+      typed = $('nameInput').value.trim();
+      if (typed.length < 2) { shake($('nameInput')); return; }
+      busy(true);
+      google.script.run
+        .withSuccessHandler(onLookup)
+        .withFailureHandler(onFail)
+        .lookupName(typed);
+    }
+
+    $('nameInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); findMe(); }
+    });
+
+    function onLookup(r) {
+      busy(false);
+      if (!r) { toast('Something went wrong — please try again.'); return; }
+      if (r.status === 'found') {
+        goSign(r.name, { qty: r.qty, amount: r.amount, paid: r.paid });
+      } else if (r.status === 'suggest') {
+        renderSuggestions(r.options || []);
+        show('screen-suggest');
+      } else if (r.status === 'already') {
+        $('alreadyName').textContent = r.name;
+        $('alreadyTime').textContent = r.time ? 'at ' + r.time : 'earlier';
+        show('screen-already');
+      } else if (r.status === 'tooshort') {
+        shake($('nameInput'));
+      } else if (r.status === 'error') {
+        toast(r.message || 'Something went wrong — please try again.');
+      } else {
+        show('screen-notfound');
+      }
+    }
+
+    function renderSuggestions(options) {
+      var box = $('suggestList');
+      box.innerHTML = '';
+      options.forEach(function (name) {
+        var b = document.createElement('button');
+        b.className = 'btn option';
+        b.innerHTML = '<span></span><span class="arrow">→</span>'; // static markup; name inserted via textContent below
+        b.firstChild.textContent = name;
+        b.onclick = function () {
+          // re-run the real lookup so family size + paid state come along
+          busy(true);
+          google.script.run
+            .withSuccessHandler(onLookup)
+            .withFailureHandler(onFail)
+            .lookupName(name);
+        };
+        box.appendChild(b);
+      });
+    }
+
+    /* ---------- walk-in signup ---------- */
+    function goSignup() {
+      pendingSignup = null;
+      qty = 1;
+      $('signupName').value = typed || '';
+      renderQty();
+      show('screen-signup');
+    }
+
+    function bumpQty(d) {
+      qty = Math.min(MAX_FAMILY, Math.max(1, qty + d));
+      renderQty();
+    }
+
+    function renderQty() {
+      $('qtyNum').textContent = qty;
+      $('qtyMinus').disabled = qty <= 1;
+      $('qtyPlus').disabled = qty >= MAX_FAMILY;
+      // numbers only (qty clamped int, PRICE server constant) — no user strings
+      $('totalLine').innerHTML = qty + ' × ' + money(PRICE) + ' = <b>' + money(qty * PRICE) + '</b> — pay at the desk';
+    }
+
+    function signupContinue() {
+      var name = $('signupName').value.replace(/\s+/g, ' ').trim();
+      if (name.length < 2) { shake($('signupName')); return; }
+      pendingSignup = { name: name, qty: qty };
+      goSign(name, { qty: qty, amount: qty * PRICE, paid: false });
+    }
+
+    /* ---------- sign screen ---------- */
+    function goSign(name, info) {
+      if (!pendingSignup) canonical = name;
+      guestInfo = info || null;
+      $('signName').textContent = name;
+      $('signFam').textContent = info
+        ? 'Family of ' + info.qty + ' · ' + money(info.amount) + (info.paid ? ' · paid ✓' : ' · pay at the desk')
+        : '';
+      show('screen-sign');
+      requestAnimationFrame(resetPad);
+    }
+
+    /* ---------- signature pad ---------- */
+    var pad = $('pad');
+    var ctx = pad.getContext('2d');
+    var drawing = false;
+    var hasInk = false;
+
+    function resetPad() {
+      var rect = pad.parentElement.getBoundingClientRect();
+      var w = Math.max(rect.width, 200);
+      var h = 220;
+      var dpr = Math.min(window.devicePixelRatio || 1, 3);
+      pad.width = Math.floor(w * dpr);
+      pad.height = Math.floor(h * dpr);
+      pad.style.width = w + 'px';
+      pad.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#14201b';
+      hasInk = false;
+      $('padHint').style.opacity = 1;
+    }
+
+    function padPos(ev) {
+      var r = pad.getBoundingClientRect();
+      return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+    }
+
+    pad.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      try { pad.setPointerCapture(ev.pointerId); } catch (e) {}
+      drawing = true;
+      var p = padPos(ev);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + 0.1, p.y + 0.1);
+      ctx.stroke();
+      if (!hasInk) { hasInk = true; $('padHint').style.opacity = 0; }
+    });
+
+    pad.addEventListener('pointermove', function (ev) {
+      if (!drawing) return;
+      ev.preventDefault();
+      var p = padPos(ev);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+      pad.addEventListener(t, function () { drawing = false; });
+    });
+
+    // Re-fit the pad on rotation only if nothing has been signed yet
+    window.addEventListener('resize', function () {
+      if ($('screen-sign').classList.contains('active') && !hasInk) resetPad();
+    });
+
+    function exportSig() {
+      var out = document.createElement('canvas');
+      var w = 600;
+      var h = Math.round(w * (pad.height / pad.width)) || 220;
+      out.width = w;
+      out.height = h;
+      var c = out.getContext('2d');
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, w, h);
+      c.drawImage(pad, 0, 0, w, h);
+      return out.toDataURL('image/png');
+    }
+
+    /* ---------- submit (check-in OR walk-in signup) ---------- */
+    function submitSig() {
+      if (!hasInk) { toast('Please sign in the box first.'); return; }
+      busy(true);
+      if (pendingSignup) {
+        google.script.run
+          .withSuccessHandler(onSubmit)
+          .withFailureHandler(onFail)
+          .signUp(pendingSignup.name, pendingSignup.qty, exportSig());
+        return;
+      }
+      if (!canonical) { busy(false); startOver(); return; }
+      google.script.run
+        .withSuccessHandler(onSubmit)
+        .withFailureHandler(onFail)
+        .submitCheckIn(canonical, typed, exportSig());
+    }
+
+    function onSubmit(r) {
+      busy(false);
+      if (!r) { toast('Something went wrong — please try again.'); return; }
+      if (r.status === 'ok') {
+        $('doneName').textContent = r.name;
+        $('doneFam').textContent = 'Family of ' + r.qty;
+        $('doneAmt').textContent = money(r.amount);
+        var badge = $('doneBadge');
+        if (r.paid) {
+          badge.textContent = 'PAID ✓';
+          badge.className = 'badge paid';
+          $('doneNote').textContent = 'All set — enjoy the BBQ!';
+        } else {
+          badge.textContent = 'PLEASE PAY AT THE DESK';
+          badge.className = 'badge due';
+          $('doneNote').textContent = 'Show this screen at the welcome desk to pay.';
+        }
+        $('doneTime').textContent = (r.walkin ? r.code + ' · ' : '') + (r.time || '');
+        pendingSignup = null;
+        show('screen-done');
+      } else if (r.status === 'exists') {
+        // walk-in typed a name that's already registered — send them
+        // through the normal path so they check in against that entry
+        pendingSignup = null;
+        toast('Good news — that name is already registered.');
+        busy(true);
+        google.script.run
+          .withSuccessHandler(onLookup)
+          .withFailureHandler(onFail)
+          .lookupName(r.name);
+      } else if (r.status === 'already') {
+        $('alreadyName').textContent = r.name;
+        $('alreadyTime').textContent = r.time ? 'at ' + r.time : 'earlier';
+        show('screen-already');
+      } else if (r.status === 'notfound') {
+        show('screen-notfound');
+      } else {
+        toast(r.message || 'Something went wrong — please try again.');
+      }
+    }
+
+    function onFail(err) {
+      busy(false);
+      toast('Connection hiccup — please try again.');
+    }
+  </script>
+</body>
+</html>

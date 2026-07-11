@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <style>
+    :root {
+      --pine: #0e3b2e;
+      --paper: #f4efe4;
+      --card: #fffdf7;
+      --brass: #a8823c;
+      --line: #ddd4bf;
+      --muted: #6b6f66;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--paper);
+      color: #1d241f;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+    .poster {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 48px 40px;
+      text-align: center;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 12px 32px rgba(30, 42, 34, 0.08);
+    }
+    .rule { width: 60px; height: 2px; background: var(--brass); margin: 0 auto 18px; }
+    h1 {
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 32px; font-weight: 600; color: var(--pine);
+    }
+    .kicker {
+      margin: 8px 0 30px; font-size: 13px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase; color: var(--brass);
+    }
+    #qr {
+      display: flex; justify-content: center; padding: 18px;
+      background: #fff; border: 1.5px solid var(--line); border-radius: 16px;
+      width: fit-content; margin: 0 auto;
+    }
+    #qr img, #qr canvas { display: block; }
+    .steps {
+      margin-top: 28px; text-align: left; color: #333;
+      font-size: 16px; line-height: 1.9;
+    }
+    .steps b { color: var(--pine); }
+    .url {
+      margin-top: 22px; font-size: 11px; color: var(--muted);
+      word-break: break-all;
+    }
+    .qr-fallback { color: #8a5a13; font-size: 14px; padding: 20px; max-width: 300px; }
+
+    .live {
+      margin-top: 26px; text-align: center;
+      background: var(--pine); color: #fdfbf4;
+      border-radius: 16px; padding: 20px 30px; min-width: 320px;
+    }
+    .live .row { display: flex; justify-content: space-between; gap: 26px; }
+    .live .cell { flex: 1; }
+    .live .count { font-size: 34px; font-weight: 700; letter-spacing: 1px; }
+    .live .label { font-size: 12px; letter-spacing: 1.8px; text-transform: uppercase; opacity: .8; margin-top: 4px; }
+    .live .money { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(253,251,244,.25); font-size: 15px; }
+    .live .money b { font-size: 20px; }
+    .live .updated { font-size: 11px; opacity: .55; margin-top: 8px; }
+
+    .printbtn {
+      margin-top: 18px; height: 50px; padding: 0 28px;
+      border: 1.5px solid var(--pine); background: transparent; color: var(--pine);
+      border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
+      font-family: inherit;
+    }
+    .printbtn:hover { background: rgba(14, 59, 46, 0.06); }
+
+    @media print {
+      body { background: #fff; padding: 60px 0; }
+      .noprint { display: none !important; }
+      .poster { box-shadow: none; border: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<script>
+// google.script.run shim over anonymous fetch — lets the exact same page
+// code run outside Apps Script hosting. credentials:'omit' keeps every
+// request anonymous, so phones with restricted Google accounts work too.
+(function () {
+  var API_URL = 'https://script.google.com/macros/s/AKfycbx7fecnHF-AyUyeLdgGsCQVkxXZ_Y0frr4DD8V_LsIdR3qHaxImzIbI015swAqtUrX9YQ/exec';
+  window.google = { script: {} };
+  function Runner() { this.ok = null; this.fail = null; }
+  Runner.prototype.withSuccessHandler = function (f) { this.ok = f; return this; };
+  Runner.prototype.withFailureHandler = function (f) { this.fail = f; return this; };
+  ['lookupName', 'submitCheckIn', 'signUp', 'getStats'].forEach(function (fn) {
+    Runner.prototype[fn] = function () {
+      var self = this;
+      fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        // text/plain avoids a CORS preflight (Apps Script cannot answer OPTIONS)
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: Array.prototype.slice.call(arguments) })
+      })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (d) { if (self.ok) self.ok(d); })
+        .catch(function (e) { if (self.fail) self.fail(e); });
+    };
+  });
+  Object.defineProperty(window.google.script, 'run', {
+    get: function () { return new Runner(); }
+  });
+})();
+</script>
+  <div class="poster">
+    <div class="rule"></div>
+    <h1>2026 Family BBQ</h1>
+    <div class="kicker">Scan to check in</div>
+    <div id="qr"></div>
+    <div class="steps">
+      <b>1.</b> Point your camera at the code<br>
+      <b>2.</b> Find your name (or sign up on the spot)<br>
+      <b>3.</b> Sign, then show the screen at the desk to pay
+    </div>
+    <div class="url" id="urlText">https://bilalhashimi.github.io/bbq-checkin/</div>
+  </div>
+
+  <div class="live noprint">
+    <div class="row">
+      <div class="cell">
+        <div class="count"><span id="famC">–</span> / <span id="famT">–</span></div>
+        <div class="label">Families in</div>
+      </div>
+      <div class="cell">
+        <div class="count"><span id="pplC">–</span> / <span id="pplT">–</span></div>
+        <div class="label">People in</div>
+      </div>
+    </div>
+    <div class="money">Collected <b id="col">–</b> <span id="exp"></span></div>
+    <div class="updated" id="u"></div>
+  </div>
+
+  <button class="printbtn noprint" onclick="window.print()">Print this poster</button>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+          integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
+          crossorigin="anonymous"></script>
+  <script>
+    var url = (document.getElementById('urlText').textContent || '').trim();
+
+    // Build the QR code (falls back gracefully if the library or URL is unavailable)
+    (function () {
+      var box = document.getElementById('qr');
+      if (!url) {
+        box.innerHTML = '<div class="qr-fallback">Deploy this project as a Web App first, then open the deployed URL with <b>?page=admin</b> — the QR code will appear here.</div>';
+        return;
+      }
+      if (typeof QRCode === 'undefined') {
+        box.innerHTML = '<div class="qr-fallback">QR library failed to load. Paste the URL below into any free QR generator instead.</div>';
+        return;
+      }
+      new QRCode(box, {
+        text: url,
+        width: 280,
+        height: 280,
+        colorDark: '#0e3b2e',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    })();
+
+    function money(n) { return '$' + Number(n).toLocaleString('en-CA'); }
+
+    // Live counters — refresh every 8 seconds
+    function tick() {
+      google.script.run
+        .withSuccessHandler(function (s) {
+          if (!s) return;
+          document.getElementById('famC').textContent = s.famChecked;
+          document.getElementById('famT').textContent = s.famTotal;
+          document.getElementById('pplC').textContent = s.pplChecked;
+          document.getElementById('pplT').textContent = s.pplTotal;
+          document.getElementById('col').textContent = money(s.collected);
+          document.getElementById('exp').textContent = ' of ' + money(s.expected) + ' expected';
+          document.getElementById('u').textContent = 'updated ' + s.updated;
+        })
+        .withFailureHandler(function () {})
+        .getStats();
+    }
+    tick();
+    setInterval(tick, 8000);
+  </script>
+</body>
+</html>
