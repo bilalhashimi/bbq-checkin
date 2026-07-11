@@ -281,17 +281,26 @@
   function Runner() { this.ok = null; this.fail = null; }
   Runner.prototype.withSuccessHandler = function (f) { this.ok = f; return this; };
   Runner.prototype.withFailureHandler = function (f) { this.fail = f; return this; };
+  function call(fn, args) {
+    return fetch(API_URL, {
+      method: 'POST',
+      credentials: 'omit',
+      // text/plain avoids a CORS preflight (Apps Script cannot answer OPTIONS)
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args })
+    }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
   ['lookupName', 'submitCheckIn', 'signUp', 'getStats'].forEach(function (fn) {
     Runner.prototype[fn] = function () {
       var self = this;
-      fetch(API_URL, {
-        method: 'POST',
-        credentials: 'omit',
-        // text/plain avoids a CORS preflight (Apps Script cannot answer OPTIONS)
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ fn: fn, args: Array.prototype.slice.call(arguments) })
-      })
-        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      var args = Array.prototype.slice.call(arguments);
+      // one retry after a short pause — covers transient Google hiccups and
+      // cold starts; server-side lock + duplicate guards make retries safe
+      call(fn, args)
+        .catch(function () {
+          return new Promise(function (res) { setTimeout(res, 1500); })
+            .then(function () { return call(fn, args); });
+        })
         .then(function (d) { if (self.ok) self.ok(d); })
         .catch(function (e) { if (self.fail) self.fail(e); });
     };
